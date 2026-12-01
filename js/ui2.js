@@ -37,6 +37,7 @@ const UIG={
  gavel:'<path d="m13.5 5.5 5 5-3 3-5-5z"/><path d="m10.5 8.5-6.5 6.5 3 3 6.5-6.5M3.5 21h9"/>',
  building:'<rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2M10 20.5v-4h4v4"/>',
  receipt:'<path d="M6 3.5h12v17l-2.2-1.5-2 1.5-1.8-1.5-1.8 1.5-2-1.5L6 20.5z"/><path d="M9 8.5h6M9 12h6"/>',
+ qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.5v2.5M20 14v.1M14 20h.1M17 20h3v-3"/>',
  barcode:'<path d="M4 5v14M7.5 5v14M11 5v14M14 5v10M17 5v14M20 5v14"/>',
  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
  star:'<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9-4.3-4.1 5.9-.8z"/>',
@@ -79,10 +80,10 @@ try{if(JSON.parse(localStorage.getItem('nums'))=='ar')document.documentElement.d
 (function(){
  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  /* ---------- الرئيسية: ترحيب + أدوات سريعة ---------- */
- const QT=[['calc','calendar','مواعيد'],['mw','pie','مواريث'],['fees','receipt','أتعاب'],['guide','compass','ماذا أفعل؟'],['hub','scan','مستندات'],['poa','pen','توكيلات'],['dir','pin','العناوين'],['tab:bc','barcode','باركودات']];
+ const QT=[['calc','calendar','مواعيد'],['mw','pie','مواريث'],['fees','receipt','أتعاب'],['guide','compass','ماذا أفعل؟'],['hub','scan','مستندات'],['poa','pen','توكيلات'],['dir','pin','العناوين'],['tab:bc','barcode','باركودات'],['qrquick','qr','ماسح QR مباشر — امسح رمزاً بالكاميرا']];
  window.homeHero=function(){
   const nb=D.filter(x=>'vbqkx'.includes(x[2])).length,nf=D.length-nb;
-  const tl=QT.map(([a,i,t])=>{const tb=a.startsWith('tab:');return `<button class="qt2" data-act="${tb?'tab':a}"${tb?` data-tab="${a.slice(4)}"`:''}><span class="qi">${svg(i)}</span><b>${t}</b></button>`}).join('');
+  const tl=QT.map(([a,i,t])=>{const tb=a.startsWith('tab:');return `<button class="qt2${a=='qrquick'?' qtw':''}" data-act="${tb?'tab':a}"${tb?` data-tab="${a.slice(4)}"`:''}><span class="qi">${svg(i)}</span><b>${t}</b></button>`}).join('');
   return `<section class="hero"><div class="hk">${svg('scale')}<span>المكتبة القانونية</span></div><h2>ماذا تريد أن تنجز اليوم؟</h2><p>${nf.toLocaleString('en-US')} صيغة ونموذج · ${nb.toLocaleString('en-US')} كتاباً وموسوعة ومرجعاً</p></section>`
   +homeScope()+`<div class="bar2 sec"><b>أدوات سريعة</b><button class="lnk" data-act="tools">كل الأدوات</button></div><div class="qtg">${tl}</div>`};
  window.homeContinue=function(){
@@ -114,7 +115,7 @@ try{if(JSON.parse(localStorage.getItem('nums'))=='ar')document.documentElement.d
    +tg('النظام',tl('bk','save','نسخة احتياطية')+tl('ntf','bell','التنبيهات')+tl('hdready','offline','بلا إنترنت')+tl('lock','lock','قفل')+tl('upd','refresh','تحديث')))};
 
  /* ---------- شرائح النطاق في الرئيسية ---------- */
- const SC=[['forms','files','الصيغ والنماذج'],['books','library','الكتب والموسوعات'],['rulings','gavel','مبادئ وأحكام'],['laws','landmark','تشريعات وقرارات']];
+ const SC=[['forms','files','الصيغ والنماذج'],['books','library','الكتب والموسوعات'],['codes','landmark','الأكواد والتشريعات'],['rulings','gavel','مبادئ وأحكام'],['laws','landmark','تشريعات وقرارات']];
  window.homeScope=function(){return '<div class="scope" role="group" aria-label="ابدأ من">'+SC.map(([v,i,t])=>`<button class="sc" data-act="scope" data-v="${v}">${svg(i,'sm')}<span>${t}</span></button>`).join('')+'</div>'};
  /* ---------- قائمة القضايا ---------- */
  const bcls=st=>st==CST[0]?'ok':/حجز|محجوز/.test(st)?'gold':/منتهي|حكم/.test(st)?'end':'mu';
@@ -157,7 +158,7 @@ try{if(JSON.parse(localStorage.getItem('nums'))=='ar')document.documentElement.d
   if(a=='nums'){const on=document.documentElement.dataset.nums=='ar';if(on)delete document.documentElement.dataset.nums;else document.documentElement.dataset.nums='ar';try{sv('nums',on?'en':'ar')}catch(x){}moreSheet();return}
   if(a=='cptab'){const cp=el.closest('.cp');if(!cp)return;ctSel[S.cl||'']=el.dataset.t;ctSync(cp);const nv=cp.querySelector(':scope > .cpnav'),top=document.querySelector('.top'),r=cp.getBoundingClientRect(),lim=(top?top.offsetHeight:0)+4;if(r.top<lim)scrollBy({top:r.top-lim,behavior:'auto'});return}
   if(a=='cpjump'){const t=document.getElementById(el.dataset.to);if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});return}
-  if(a=='scope'){const v=el.dataset.v;S.f={t:'',b:'',p:'',s:'',j:''};S.q='';const q=document.querySelector('#q');if(q)q.value='';if(v=='books')go('lib');else{if(v=='rulings')S.f.t='مبادئ وأحكام';else if(v=='laws')S.f.t='تشريعات وقرارات';go('all')}return}
+  if(a=='scope'){const v=el.dataset.v;S.f={t:'',b:'',p:'',s:'',j:''};S.q='';const q=document.querySelector('#q');if(q)q.value='';if(v=='books')go('lib');else if(v=='codes')go('codes');else{if(v=='rulings')S.f.t='مبادئ وأحكام';else if(v=='laws')S.f.t='تشريعات وقرارات';go('all')}return}
   
   if(a=='more')moreSheet();
   else if(a=='mtab'){closeSheet();go(el.dataset.tab)}});
