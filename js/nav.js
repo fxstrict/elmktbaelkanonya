@@ -23,13 +23,14 @@ const navPlain=h=>!/<(canvas|video|input|textarea|select)\b|contenteditable/i.te
  function back(){
   if($q('#lk'))return true;                                   /* شاشة القفل: لا شيء */
   if($q('#scam')){act('scclose');return true}                  /* الكاميرا */
+  if($q('#qqo')){act('qqx');return true}                      /* ماسح QR بملء الشاشة (1.31.7) */
   if($q('#scc')&&SC&&SC.cr){act('sccancel');return true}      /* شاشة قص الورقة: إلغاء هذه الصفحة بالطريقة الأصلية */
   if(sheetOpen()){
    const p=NAV.sheets.pop();
    if(p){NAV.busy=true;try{sheet(p)}finally{NAV.busy=false}}
    else act('close');
    return true}
-  if(S.tab=='lib'&&typeof LV!='undefined'&&LV.stack&&LV.stack.length){act('lvback');return true}
+  if((S.tab=='lib'||S.tab=='codes')&&typeof LV!='undefined'&&LV.stack&&LV.stack.length){act('lvback');return true}
   if(S.tab=='bc'&&typeof BC!='undefined'&&BC.g){act('bcback');return true}
   if(S.tab=='fav'&&S.cl){act('lback');return true}
   if(S.tab!='home'){const t=NAV.tabs.pop();NAV.busy=true;try{go(t&&t!=S.tab?t:'home')}finally{NAV.busy=false}NAV.last=S.tab;return true}

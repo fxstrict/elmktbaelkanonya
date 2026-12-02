@@ -37,7 +37,7 @@
   kids.slice(kids.indexOf(base)+1).forEach(e=>{if(e.classList.contains('mws')||!g){g=[];groups.push(g)}g.push(e)});
   groups.forEach(g=>{const p=P[tabOf(g)];g.forEach(e=>p.appendChild(e))});
   const hasOcr=DP.items.some(x=>x._ocr);
-  P.txt.insertAdjacentHTML('beforeend','<div class="acts one">'+btn('ocropen','🔤 التعرف على النص (OCR)')+btn('qropen','🔳 قارئ QR')+(hasOcr?btn('ocrres','📄 عرض نتائج النص'):'')+'</div><div class="shm" style="margin-top:8px">التعرف على النص يعمل على كل الصفحات أو المحدَّدة من قائمة الصفحات، ويعمل على جهازك دون رفع شيء.</div>');
+  P.txt.insertAdjacentHTML('beforeend','<div class="acts one">'+btn('ocropen','🔤 التعرف على النص (OCR)')+btn('qropen','🔳 قارئ QR')+(hasOcr?btn('ocrres','📄 عرض نتائج النص'):'')+(hasOcr?btn('exopen','🧾 استخراج بيانات قانونية'):'')+'</div><div class="shm" style="margin-top:8px">التعرف على النص يعمل على كل الصفحات أو المحدَّدة من قائمة الصفحات، ويعمل على جهازك دون رفع شيء.</div>');
   P.more.insertAdjacentHTML('beforeend','<div class="shm">'+(it.ops.length?it.ops.length+' تعديل على هذه الصفحة':'لا تعديلات على هذه الصفحة بعد')+'</div><div class="acts">'
    +btn('stdup','⧉ تكرار الصفحة','data-i="'+i+'"')+btn('stblank','📄 صفحة بيضاء بعدها','data-i="'+i+'"')
    +btn('dpup','⬆ نقل للأعلى','data-i="'+i+'"'+(i>0?'':' disabled'))+btn('dpdn','⬇ نقل للأسفل','data-i="'+i+'"'+(i<n-1?'':' disabled'))

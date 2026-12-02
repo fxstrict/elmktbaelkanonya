@@ -4,6 +4,8 @@
    النوع: i = صيغة/كتاب/موسوعة من data/ ، f = ملف من المكتبة الحيّة ، d = قسم (مجلد) من المكتبة الحيّة.
    عند الفتح: يعمل البرنامج ثم تُفتح الصيغة مباشرة مع بطاقة دعوة لتصفّح المكتبة وتجربة Pro. لا تخزين ولا تتبّع ولا مفاتيح جديدة. */
 const SH={arrived:null};
+/* (1.31.7) مشاركة قسم كامل (t) أو فرع/نوع/موضوع من الصيغ (g): ?s=t<all|lib|codes|home> و ?s=g<b|t|p|s|j>&n=<القيمة> */
+const SHT={all:['الصيغ والنماذج'],lib:['الكتب والموسوعات'],codes:['الأكواد والتشريعات'],home:['المكتبة القانونية']};
 const shOk=s=>/^[\w-]{10,90}$/.test(s||'');
 /* ---- (1.16.5) روابط أقصر وأوضح ---- */
 const shOkS=s=>/^[\w-]{6,90}$/.test(s||'');
@@ -29,6 +31,14 @@ const shUnMime=c=>c=='d'?'application/vnd.google-apps.document':c=='s'?'applicat
 const shItemUrl=id=>{const d=byId[id];return shBase()+'?s=i'+shShort(id,shKeys('i'))+(d?'&n='+shQ(shSlug('صيغة '+d[1].replace(/\s*\(\d+ جزءاً\)$/,'')+' '+(d.b||d[3]||''))):'')};
 const shLvUrl=f=>shBase()+'?s=f'+f.id+'&n='+shQ(shName(f.n))+(shMime(f.m)?'&m='+shMime(f.m):'');
 const shDirUrl=(id,n)=>shBase()+'?s=d'+id+'&n='+shQ(shName(n));
+const shTabUrl=t=>shBase()+'?s=t'+t+'&n='+shQ(shSlug(SHT[t][0]));
+const shGrpUrl=(k,v)=>shBase()+'?s=g'+k+'&n='+shQ(v);
+const SHFN={b:'فرع',t:'نوع',p:'موضوع',s:'مرحلة',j:'جهة'};
+function shTab(t){if(!SHT[t])return;const n=SHT[t][0];shGo({title:n,sub:'📚 قسم «'+n+'» في المكتبة القانونية — آلاف الصيغ والكتب والأكواد وأدوات المحامي',url:shTabUrl(t),cta:'افتح القسم مباشرة داخل المكتبة القانونية ⚖️👇'})}
+function shGrp(k,v){const c=D.filter(d=>d[k]==v).length;shGo({title:(k=='b'?'صيغ ونماذج ':'')+v,sub:'📂 '+SHFN[k]+' «'+v+'»'+(c?' · '+c+' صيغة ونموذج':'')+' من المكتبة القانونية',url:shGrpUrl(k,v),cta:'افتح هذا الفرع مباشرة داخل المكتبة القانونية ⚖️👇'})}
+function shApp(){shGo({title:'المكتبة القانونية',sub:'⚖️ آلاف الصيغ والنماذج والكتب والأكواد · تعبئة Word · مواريث · أتعاب · مواعيد الجلسات · ماسح مستندات وQR · تعمل بلا إنترنت',url:shBase(),cta:'جرّب البرنامج مجاناً 👇'})}
+/* مشاركة قسم/فرع مفتوح الآن: فرع واحد مفعّل في التصفية ⇒ يُشارَك هو، وإلا قسم «الصيغ والنماذج» كله */
+function shSec(){const a=Object.entries(S.f).filter(([k,v])=>v);if(a.length==1)shGrp(a[0][0],a[0][1]);else shTab('all')}
 /* نص الرسالة المصاحبة للرابط (العنوان يظهر في الرسالة لأن معاينة الرابط في واتساب/فيسبوك ثابتة للموقع كله) */
 function shText(title,sub,url,cta){return '📌 «'+title+'»\n'+sub+'\n'+(cta||'افتحها مباشرة داخل المكتبة القانونية ⚖️👇')+'\n'+url}
 function shInfo(id){const d=byId[id];return{title:d[1].replace(/\s*\(\d+ جزءاً\)$/,''),sub:'📂 '+d.t+' · '+d.b,url:shItemUrl(id)}}
@@ -54,20 +64,27 @@ function shDir(id,n){shGo({title:n,sub:'📁 قسم من المكتبة القا
 function shParse(){let p;try{p=new URLSearchParams(location.search)}catch(e){return null}
  let s=p.get('s'),n=p.get('n')||'',m=p.get('m')||'';
  if(!s){const h=/[#&]s=([^&]+)/.exec(location.hash||'');if(h){s=decodeURIComponent(h[1]);const hn=/[#&]n=([^&]+)/.exec(location.hash),hm=/[#&]m=([^&]+)/.exec(location.hash);n=hn?decodeURIComponent(hn[1]):'';m=hm?hm[1]:''}}
- if(!s||s.length<7||!'ifdb'.includes(s[0])||!((s[0]=='i'||s[0]=='b')?shOkS:shOk)(s.slice(1)))return null;
- return{k:s[0],id:s.slice(1),n:n.slice(0,120),m:/^[dsp]$/.test(m)?m:''}}
+ if(!s||!'ifdbtg'.includes(s[0]))return null;
+ const k0=s[0],r0=s.slice(1);
+ if(k0=='t'){if(!SHT[r0])return null}
+ else if(k0=='g'){if(!/^[btpsj]$/.test(r0)||!n)return null}
+ else if(s.length<7||!((k0=='i'||k0=='b')?shOkS:shOk)(r0))return null;
+ return{k:k0,id:r0,n:n.slice(0,120),m:/^[dsp]$/.test(m)?m:''}}
 function shClean(){try{history.replaceState(null,'',location.pathname)}catch(e){}}
 /* بطاقة دعوة تظهر لمن وصلته الصيغة بالرابط: تصفّح المكتبة + تجربة Pro / اشتراك (للمجاني فقط) */
 function shPromo(){let k=null;try{k=typeof wlKind=='function'?wlKind():null}catch(e){}
  const trial=k=='free'||k=='ended'?`<button class="btn" data-act="wltrial">🎁 جرّب Pro ${PRO.trialDays||14} يوماً</button>`:'',sub=k?'<button class="btn" data-act="prosub">💳 اشترك</button>':'';
- return `<div class="evn shp"><b>📚 المكتبة القانونية — ${D.length} صيغة وكتاب</b><small>وصلتك هذه الصيغة عبر المكتبة. التصفّح والبحث والتحميل مجانيان، ويضيف Pro المواريث والأتعاب وتجهيز المستندات.</small><div class="acts"><button class="btn pri" data-act="shbrowse">📚 تصفّح المكتبة</button>${trial}${sub}</div></div>`}
+ return `<div class="evn shp"><b>📚 المكتبة القانونية — ${D.length+(typeof FORMS_BONUS!='undefined'?FORMS_BONUS:0)} صيغة وكتاب</b><small>وصلتك هذه الصيغة عبر المكتبة. التصفّح والبحث والتحميل مجانيان، ويضيف Pro المواريث والأتعاب وتجهيز المستندات.</small><div class="acts"><button class="btn pri" data-act="shbrowse">📚 تصفّح المكتبة</button>${trial}${sub}</div></div>`}
 function shPromoAdd(){const a=document.querySelector('#sh .acts');if(a)a.insertAdjacentHTML('afterend',shPromo())}
-function shOpen(r){SH.arrived=r;if(r.k=='i'||r.k=='b'){r.id=shFull(r.k,r.id);r.n=shUnslug(r.n)}
+function shOpen(r){SH.arrived=r;
+ if(r.k=='t'){go(r.id=='home'?'home':r.id);toast('📚 '+SHT[r.id][0]+' — المكتبة القانونية',3000);return}
+ if(r.k=='g'){const ok=typeof uniq=='function'&&uniq(r.id).includes(r.n);S.f={t:'',b:'',p:'',s:'',j:''};S.q='';const qi=document.querySelector('#q');if(qi)qi.value='';if(ok)S.f[r.id]=r.n;S.tab='all';S.n=40;render();scrollTo(0,0);toast(ok?'📂 '+r.n+' — المكتبة القانونية':'هذا الفرع غير موجود في هذا الإصدار — تصفّح المكتبة',3500);return}
+if(r.k=='i'||r.k=='b'){r.id=shFull(r.k,r.id);r.n=shUnslug(r.n)}
  if(r.k=='i'){if(!byId[r.id]){toast('هذه الصيغة غير موجودة في هذا الإصدار — حدّث التطبيق أو تصفّح المكتبة',4000);return}itemSheet(r.id);shPromoAdd();return}
  if(r.k=='b'){bcSheet({id:r.id,t:r.n});shPromoAdd();return}
  if(r.k=='f'){lvFileSheet({id:r.id,n:r.n||'ملف',m:shUnMime(r.m),s:0,t:''});shPromoAdd();return}
  if(r.k=='d'){const n=r.n||'قسم من المكتبة';
-  if(typeof lvKey=='function'&&lvKey()){go('lib');LV.stack=[{id:r.id,n}];S.q='';lvShow();toast('📁 '+n,2500);return}
+  if(typeof lvKey=='function'&&lvKey()){go(typeof lvTabFor=='function'?lvTabFor(r.id):'lib');LV.stack=[{id:r.id,n}];S.q='';lvShow();toast('📁 '+n,2500);return}
   sheet(`<h2 class="sht">📁 ${esc2(n)}</h2><div class="shm">قسم من المكتبة القانونية — يُفتح في درايف.</div><div class="acts one"><a class="btn pri" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/${r.id}">📂 فتح القسم</a></div>`);shPromoAdd()}}
 function shArrive(tries){tries=tries||0;const r=SH.pend;if(!r)return;
  if(document.querySelector('#lk')){if(tries<240)setTimeout(()=>shArrive(tries+1),500);return}
@@ -77,5 +94,10 @@ addEventListener('hashchange',()=>{const r=shParse();if(r){SH.pend=r;shClean();s
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;
  if(a=='shbrowse'){closeSheet();go('home')}
  else if(a=='shcopyt'||a=='shcopyu'){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(el.dataset.t||'').then(()=>toast('✔ تم النسخ'),()=>toast('تعذّر النسخ'));else toast('تعذّر النسخ')}
+ else if(a=='shtab'){shTab(el.dataset.t)}
+ else if(a=='shgrp'){shGrp(el.dataset.k,el.dataset.v)}
+ else if(a=='shdirx'){shDir(el.dataset.id,el.dataset.n)}
+ else if(a=='shsec'){shSec()}
+ else if(a=='shapp'){shApp()}
  else if(a=='lvshare'){if(LV.file)shLv(LV.file)}
  else if(a=='shfolder'){const t=LV.stack[LV.stack.length-1];if(t)shDir(t.id,t.n)}});
