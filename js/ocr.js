@@ -136,4 +136,5 @@ const OC={lang:'ara+eng',run:false,words:0,prep:true,mode:'block'};
   else if(a=='qrcam')await qrCam();
   else if(a=='qrcopy'){try{await navigator.clipboard.writeText(el.dataset.t);toast('📋 نُسخ',1500)}catch(x){toast('تعذّر النسخ',2000)}}
   }catch(x){toast('تعذّرت العملية: '+String(x&&x.message||x).slice(0,80),4000)}});
+ OC.cached=cached;OC.ensure=ensure; /* L0: تستعملهما شاشة الجاهزية بلا إنترنت (harden.js) */
 })();
